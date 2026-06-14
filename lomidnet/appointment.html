@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>نوبت‌دهی آنلاین | لومیدنت</title>
+
+    <!-- CSS ها -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/main.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+    <link href="css/style.css" rel="stylesheet">
+    
+    <style>
+        /* استایل‌های اختصاصی تقویم */
+        .fc {
+            background: linear-gradient(135deg, #ffffff 0%, #faf8f5 100%);
+            border-radius: 28px !important;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08) !important;
+            padding: 20px !important;
+            border: 1px solid rgba(237,183,132,0.2) !important;
+            transition: all 0.3s ease;
+        }
+        
+        .fc .fc-toolbar-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2A2A2A, #4a4a4a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .fc .fc-button-primary {
+            background: linear-gradient(135deg, #edb784, #d4a06d) !important;
+            border: none !important;
+            border-radius: 50px !important;
+            padding: 6px 14px !important;
+            font-weight: 600 !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 4px 10px rgba(237,183,132,0.3) !important;
+        }
+        
+        .fc .fc-button-primary:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 8px 20px rgba(237,183,132,0.4) !important;
+        }
+        
+        .fc .fc-button-primary:disabled {
+            opacity: 0.5;
+            transform: none;
+        }
+        
+        .fc .fc-button-active {
+            background: linear-gradient(135deg, #d4a06d, #c4905a) !important;
+        }
+        
+        .fc .fc-col-header-cell {
+            background: linear-gradient(135deg, #f5f0e8, #ede5d8);
+            padding: 8px 0 !important;
+            border-radius: 12px !important;
+            margin: 2px !important;
+        }
+        
+        .fc .fc-col-header-cell-cushion {
+            font-weight: 700;
+            color: #2A2A2A;
+            font-size: 0.8rem;
+        }
+        
+        .fc .fc-daygrid-day {
+            transition: all 0.2s ease;
+            border-radius: 12px;
+            margin: 2px;
+        }
+        
+        .fc .fc-daygrid-day:hover {
+            background: rgba(237,183,132,0.08);
+        }
+        
+        .fc .fc-daygrid-day-number {
+            font-weight: 600;
+            color: #2A2A2A;
+            padding: 6px !important;
+            font-size: 0.85rem;
+        }
+        
+        .fc-day-today {
+            background: rgba(237,183,132,0.15) !important;
+            border-radius: 12px !important;
+        }
+        
+        .fc-day-today .fc-daygrid-day-number {
+            background: #edb784 !important;
+            color: white !important;
+            border-radius: 50% !important;
+            width: 28px !important;
+            height: 28px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        
+        .fc .fc-timegrid-slot {
+            height: 50px !important;
+            border-bottom: 1px dashed rgba(0,0,0,0.05) !important;
+        }
+        
+        .fc .fc-timegrid-slot-label {
+            font-size: 10px;
+            font-weight: 500;
+            color: #888;
+        }
+        
+        .fc-event {
+            border-radius: 12px !important;
+            border: none !important;
+            padding: 4px 6px !important;
+            margin: 2px 2px !important;
+            font-weight: 600 !important;
+            font-size: 11px !important;
+            transition: all 0.3s ease !important;
+            cursor: pointer !important;
+        }
+        
+        .fc-event:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15) !important;
+            filter: brightness(1.05);
+        }
+        
+        .fc .fc-timegrid-now-indicator-line {
+            border-color: #edb784 !important;
+            border-width: 2px !important;
+        }
+        
+        .fc .fc-timegrid-now-indicator-arrow {
+            border-color: #edb784 !important;
+        }
+        
+        /* دکمه پزشکان */
+        .doctor-chip {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            margin: 4px;
+        }
+        
+        .doctor-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            background: #e0e0e0;
+        }
+        
+        .doctor-chip.active {
+            background: linear-gradient(135deg, #edb784, #d4a06d);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(237,183,132,0.4);
+        }
+        
+        /* کارت‌ها */
+        .appointment-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .appointment-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.1);
+        }
+        
+        /* فرم */
+        .form-control, .form-select {
+            border: 2px solid #eef2f6;
+            border-radius: 16px;
+            padding: 10px 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #edb784;
+            box-shadow: 0 0 0 3px rgba(237,183,132,0.15);
+            outline: none;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #edb784, #d4a06d);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            color: #fff;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(237,183,132,0.4);
+        }
+        
+        /* هدر */
+        .appointment-hero {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 100px 0 50px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+        
+        .hero-wave svg {
+            display: block;
+            margin-bottom: -5px;
+        }
+        
+        /* اطلاعات */
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 18px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .working-hours {
+            background: #f8f9fa;
+            border-radius: 18px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+        
+        .working-hours-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 0.85rem;
+        }
+        
+        .working-hours-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* ==================== ریسپانسیو کامل ==================== */
+        @media (max-width: 992px) {
+            .appointment-hero {
+                padding: 80px 0 40px;
+            }
+            
+            .appointment-hero h1 {
+                font-size: 1.8rem;
+            }
+            
+            .appointment-hero p {
+                font-size: 0.9rem;
+            }
+            
+            .fc .fc-toolbar {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .fc .fc-toolbar-title {
+                font-size: 1rem;
+            }
+            
+            .fc .fc-button {
+                padding: 4px 10px !important;
+                font-size: 0.75rem !important;
+            }
+            
+            .fc .fc-col-header-cell-cushion {
+                font-size: 0.7rem;
+            }
+            
+            .fc .fc-daygrid-day-number {
+                font-size: 0.75rem;
+                padding: 4px !important;
+            }
+            
+            .fc-event {
+                font-size: 9px !important;
+                padding: 2px 4px !important;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .appointment-hero {
+                padding: 70px 0 30px;
+            }
+            
+            .appointment-hero h1 {
+                font-size: 1.5rem;
+            }
+            
+            .fc {
+                padding: 12px !important;
+            }
+            
+            .fc .fc-toolbar {
+                gap: 8px;
+            }
+            
+            .fc .fc-toolbar-title {
+                font-size: 0.9rem;
+            }
+            
+            .fc .fc-button {
+                padding: 3px 8px !important;
+                font-size: 0.7rem !important;
+            }
+            
+            .fc .fc-col-header-cell-cushion {
+                font-size: 0.65rem;
+            }
+            
+            .fc .fc-daygrid-day-number {
+                font-size: 0.7rem;
+                padding: 3px !important;
+            }
+            
+            .fc-event {
+                font-size: 8px !important;
+                padding: 2px 3px !important;
+            }
+            
+            .doctor-chip {
+                padding: 5px 12px;
+                font-size: 0.7rem;
+            }
+            
+            .appointment-card .p-4 {
+                padding: 20px !important;
+            }
+            
+            .modal-body {
+                padding: 20px !important;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .appointment-hero h1 {
+                font-size: 1.3rem;
+            }
+            
+            .fc .fc-toolbar {
+                flex-wrap: wrap;
+            }
+            
+            .fc .fc-toolbar > div {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .doctor-chip {
+                width: calc(50% - 8px);
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== نوار منو ==================== -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <div class="brand-logo">
+                <img class="logo" src="./images/logo.PNG" alt="لوگو">
+                <span class="brand-text"><span class="highlight">لومیدنت</span></span>
+            </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="toggler-icon"><i class="fas fa-bars"></i></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html">خانه</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.html#services">خدمات</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.html#articles">مقالات</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.html#gallery">گالری</a></li>
+                <li class="nav-item"><a class="nav-link" href="doctors-panel.php">پزشکان</a></li>
+                <li class="nav-item"><a class="nav-link" href="index.html#contact">تماس</a></li>
+            </ul>
+            <div class="navbar-buttons">
+                <a href="appointment.html" class="btn-appointment">
+                    <i class="fas fa-calendar-alt"></i> <span>نوبت دهی</span>
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="nav-glow"></div>
+</nav>
+
+<!-- ==================== هدر صفحه ==================== -->
+<section class="appointment-hero">
+    <div class="container text-center text-white">
+        <h1 class="fw-bold display-4">نوبت‌دهی <span style="color: #edb784;">هوشمند</span></h1>
+        <p class="lead mt-2">پزشک مورد نظر خود را انتخاب کنید و روی ساعت رنگی کلیک کنید</p>
+        <div class="mt-3">
+            <i class="fas fa-arrow-down fa-2x animate-bounce"></i>
+        </div>
+    </div>
+    <div class="hero-wave">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120">
+            <path fill="#F5F1EA" fill-opacity="1" d="M0,64L80,69.3C160,75,320,85,480,80C640,75,800,53,960,48C1120,43,1280,53,1360,58.7L1440,64L1440,120L1360,120C1280,120,1120,120,960,120C800,120,640,120,480,120C320,120,160,120,80,120L0,120Z"></path>
+        </svg>
+    </div>
+</section>
+
+<!-- ==================== بخش اصلی ==================== -->
+<div class="container mt-4 pt-2">
+    <div class="row g-4">
+        
+        <!-- سایدبار اطلاعات -->
+        <div class="col-lg-4">
+            <div class="appointment-card p-4">
+                <h5 class="mb-3"><i class="fas fa-user-md" style="color: #edb784;"></i> انتخاب پزشک متخصص</h5>
+                <div class="d-flex flex-wrap gap-2 mb-4" id="doctorList">
+                    <!-- دکمه‌های پزشکان توسط JS ساخته می‌شود -->
+                </div>
+                <hr>
+                
+                <div class="info-box">
+                    <i class="fas fa-info-circle" style="color: #edb784;"></i> <strong>نحوه نوبت‌گیری:</strong>
+                    <p class="mt-2 mb-0 small">روی ساعت‌های <span style="color: #edb784; font-weight: bold;">رنگی</span> در تقویم کلیک کنید و فرم را تکمیل نمایید.</p>
+                </div>
+                
+                <div class="working-hours">
+                    <h6><i class="fas fa-clock" style="color: #edb784;"></i> ساعات کاری مطب</h6>
+                    <div class="working-hours-item"><span>شنبه تا سه شنبه</span><span>۹:۰۰ - ۲۰:۰۰</span></div>
+                    <div class="working-hours-item"><span>چهارشنبه</span><span>۹:۰۰ - ۱۸:۰۰</span></div>
+                    <div class="working-hours-item"><span>پنجشنبه</span><span>۹:۰۰ - ۱۳:۰۰</span></div>
+                    <div class="working-hours-item" style="color: #edb784;"><span><i class="fas fa-phone-alt"></i> اورژانس ۲۴ ساعته</span><span>۰۹۱۲۱۲۳۴۵۶۷</span></div>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <img src="./images/logo.PNG" alt="لوگو" style="width: 60px; opacity: 0.4;">
+                </div>
+            </div>
+        </div>
+
+        <!-- تقویم -->
+        <div class="col-lg-8">
+            <div class="appointment-card p-3 p-md-4">
+                <div id="calendar"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== مودال ثبت نوبت ==================== -->
+<div class="modal fade" id="bookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-0" style="background: linear-gradient(135deg, #edb784, #d4a06d);">
+                <h5 class="modal-title fw-bold text-white">📋 تکمیل اطلاعات نوبت</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="appointmentForm">
+                    <div class="mb-3">
+                        <label class="form-label">نام و نام خانوادگی <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="fullname" required placeholder="مثال: محمد رضایی">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">شماره تماس <span class="text-danger">*</span></label>
+                        <input type="tel" class="form-control" id="phone" required placeholder="۰۹۱۲۱۲۳۴۵۶۷">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ایمیل (اختیاری)</label>
+                        <input type="email" class="form-control" id="email" placeholder="example@email.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">نوع خدمات</label>
+                        <select class="form-select" id="serviceType">
+                            <option value="">انتخاب کنید...</option>
+                            <option value="laminate">لمینت سرامیکی</option>
+                            <option value="implant">ایمپلنت دیجیتال</option>
+                            <option value="orthodontics">ارتودنسی تخصصی</option>
+                            <option value="whitening">بلیچینگ و سفید کردن</option>
+                            <option value="laser">جراحی لیزری</option>
+                            <option value="children">دندانپزشکی کودکان</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات اضافی</label>
+                        <textarea class="form-control" id="notes" rows="3" placeholder="مشکل خود را توضیح دهید..."></textarea>
+                    </div>
+                    
+                    <input type="hidden" id="selectedDoctorId">
+                    <input type="hidden" id="selectedDoctorName">
+                    <input type="hidden" id="selectedDate">
+                    <input type="hidden" id="selectedTime">
+                    
+                    <button type="submit" class="btn-submit mt-2">ثبت نوبت <i class="fas fa-check-circle"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== فوتر ==================== -->
+<footer id="contact" class="footer mt-5">
+    <div class="container">
+        <div class="footer-main">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="footer-logo">
+                        <i class="fas fa-tooth"></i>
+                        <h3>لومیدنت</h3>
+                        <p>ارائه‌دهنده خدمات پیشرفته دندانپزشکی با بیش از ۱۵ سال سابقه درخشان</p>
+                    </div>
+                    <div class="social-links">
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="footer-contact">
+                        <h4>تماس با ما</h4>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt"></i> تهران، خیابان ولیعصر، بالاتر از میدان ونک</li>
+                            <li><i class="fas fa-phone"></i> ۰۲۱-۱۲۳۴۵۶۷۸</li>
+                            <li><i class="fas fa-envelope"></i> info@lomidnet.com</li>
+                            <li><i class="fas fa-clock"></i> شنبه تا چهارشنبه ۹-۲۰</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="footer-hours">
+                        <h4>ساعات کاری</h4>
+                        <div class="hours-item"><span>شنبه تا سه شنبه</span><span>۹:۰۰ - ۲۰:۰۰</span></div>
+                        <div class="hours-item"><span>چهارشنبه</span><span>۹:۰۰ - ۱۸:۰۰</span></div>
+                        <div class="hours-item"><span>پنجشنبه</span><span>۹:۰۰ - ۱۳:۰۰</span></div>
+                        <div class="hours-item emergency"><span><i class="fas fa-phone-alt"></i> اورژانس ۲۴ ساعته</span><span>۰۹۱۲۱۲۳۴۵۶۷</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; ۱۴۰۴ - تمامی حقوق برای کلینیک لومیدنت محفوظ است</p>
+            <div class="footer-links">
+                <a href="#">حریم خصوصی</a>
+                <a href="#">شرایط استفاده</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- ==================== اسکریپت‌ها ==================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.js"></script>
+<script src="js/appointment.js"></script>
+
+</body>
+</html>

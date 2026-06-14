@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>لومیدنت | کلینیک تخصصی دندانپزشکی</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.1.0/dist/font-face.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #E8C9A0;
+            --primary-dark: #D4B588;
+            --primary-light: #F2DFC0;
+            --bg-dark: #DDE9EB;
+            --bg-light: #FFFFFF;
+            --bg-secondary: #F0F5F6;
+            --text-dark: #2D2D2D;
+            --text-light: #7A8A8C;
+            --glass-border: rgba(232, 201, 160, 0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Vazir', Tahoma, sans-serif; background: var(--bg-dark); color: var(--text-dark); overflow-x: hidden; }
+
+        /* Loader */
+        .loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #1a1a2e; display: flex; justify-content: center; align-items: center; z-index: 10000; transition: opacity 0.5s, visibility 0.5s; }
+        .loader.hide { opacity: 0; visibility: hidden; }
+        .loader-content { text-align: center; }
+        .logo_load { width: 120px; height: auto; display: block; margin: 0 auto; animation: logoBounce 1s infinite; }
+        @keyframes logoBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .loader-text { margin-top: 15px; font-size: 1.5rem; color: var(--primary); letter-spacing: 2px; }
+        .progress-bar { width: 200px; height: 3px; background: rgba(255,255,255,0.2); margin-top: 15px; border-radius: 10px; overflow: hidden; position: relative; }
+        .progress-bar::after { content: ''; position: absolute; width: 0%; height: 100%; background: var(--primary); animation: progress 2s ease-out forwards; }
+        @keyframes progress { to { width: 100%; } }
+
+        /* Scroll Indicator */
+        .scroll-indicator { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1001; }
+        .scroll-progress { width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); transition: width 0.1s; }
+
+        /* Navbar */
+        .navbar { position: fixed; top: 0; width: 100%; padding: 15px 0; background: rgba(26, 26, 46, 0.95); backdrop-filter: blur(15px); border-bottom: 1px solid var(--glass-border); z-index: 1000; transition: all 0.4s; }
+        .navbar.scrolled { padding: 10px 0; background: rgba(26, 26, 46, 0.98); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .brand-logo { display: flex; align-items: center; gap: 10px; }
+        .logo { width: 70px; height: 70px; transition: 0.5s; object-fit: cover; }
+        .logo:hover { transform: scale(1.05); }
+        .brand-text { font-size: 2rem; font-weight: 700; color: var(--primary); margin-right: 10px; }
+        .nav-link { color: #fff !important; margin: 0 15px; position: relative; font-weight: 500; transition: all 0.3s; }
+        .nav-link::before { content: ''; position: absolute; bottom: -5px; right: 0; width: 0; height: 2px; background: var(--primary); transition: width 0.3s; }
+        .nav-link:hover::before { width: 100%; }
+        .nav-link:hover { color: var(--primary) !important; transform: translateY(-2px); }
+        .btn-appointment { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); padding: 10px 25px; border-radius: 50px; color: var(--text-dark); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; transition: all 0.3s; }
+        .btn-appointment:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(232,201,160,0.4); color: var(--text-dark); }
+        .navbar-toggler { border: none !important; background: var(--primary) !important; padding: 8px 12px !important; border-radius: 10px !important; }
+        .navbar-toggler:focus { box-shadow: none !important; }
+        .toggler-icon i { color: #1a1a2e !important; font-size: 1.3rem !important; }
+
+        /* Hero Slider */
+        .hero { height: 100vh; min-height: 700px; position: relative; overflow: hidden; margin-top: 80px; }
+        .hero-slider { height: 100%; position: relative; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease-in-out; z-index: 1; }
+        .slide.active { opacity: 1; z-index: 2; }
+        .slide-img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+        .overlay-gradient { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.3) 100%); z-index: 3; }
+        .hero-content { position: relative; z-index: 4; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; padding: 0 20px; }
+        .hero-badge { background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); padding: 8px 20px; border-radius: 50px; font-size: 0.9rem; margin-bottom: 20px; color: var(--primary); display: inline-block; }
+        .hero-title { font-size: 4rem; font-weight: 800; margin-bottom: 20px; color: #fff; }
+        .title-accent { color: var(--primary); }
+        .hero-subtitle { font-size: 1.2rem; margin-bottom: 30px; color: rgba(255,255,255,0.9); }
+        .hero-buttons { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+        .btn-primary-glow { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); padding: 12px 30px; border-radius: 50px; color: var(--text-dark); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; transition: 0.3s; }
+        .btn-primary-glow:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(232,201,160,0.4); color: var(--text-dark); }
+        .btn-outline-glass { background: transparent; border: 2px solid #fff; padding: 10px 28px; border-radius: 50px; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-outline-glass:hover { background: #fff; color: var(--text-dark); transform: translateY(-3px); }
+        .slider-prev-btn, .slider-next-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 45px; height: 45px; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; cursor: pointer; transition: 0.3s; color: #fff; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; }
+        .slider-prev-btn { right: 20px; }
+        .slider-next-btn { left: 20px; }
+        .slider-prev-btn:hover, .slider-next-btn:hover { background: var(--primary); color: var(--text-dark); transform: translateY(-50%) scale(1.1); }
+        .slider-dots { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 10; }
+        .dot { width: 40px; height: 3px; background: rgba(255,255,255,0.3); border-radius: 10px; cursor: pointer; transition: 0.3s; }
+        .dot.active { background: var(--primary); width: 60px; }
+        .scroll-down { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 10; animation: bounce 2s infinite; color: #fff; }
+        .scroll-down span { display: block; font-size: 0.8rem; margin-bottom: 5px; }
+        @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+
+        /* Services */
+        .services-section { padding: 80px 0; background: var(--bg-light); }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        .section-tag { background: var(--primary); padding: 6px 16px; border-radius: 30px; font-size: 0.8rem; display: inline-block; margin-bottom: 15px; color: #fff; font-weight: 600; }
+        .section-title { font-size: 2.2rem; font-weight: 700; color: var(--text-dark); }
+        .section-title span { color: var(--primary); }
+        .section-line { width: 60px; height: 3px; background: var(--primary); margin: 15px auto 0; border-radius: 10px; }
+        .section-desc { color: var(--text-light); margin-top: 15px; text-align: center; }
+        .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 50px auto 0; padding: 0 20px; }
+        .service-card { background: #fff; border-radius: 20px; padding: 30px 20px; text-align: center; transition: 0.3s; border: 1px solid var(--glass-border); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .service-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .service-icon { width: 70px; height: 70px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; transition: 0.3s; }
+        .service-icon i { font-size: 2rem; color: #fff; }
+        .service-card:hover .service-icon { transform: scale(1.1) rotate(360deg); }
+        .service-card h3 { font-size: 1.2rem; margin-bottom: 10px; color: var(--text-dark); }
+        .service-card p { color: var(--text-light); font-size: 0.9rem; }
+
+        /* Articles */
+        .articles-section { padding: 80px 0; background: var(--bg-secondary); }
+        .articles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .article-card { background: #fff; border-radius: 20px; overflow: hidden; transition: 0.3s; border: 1px solid var(--glass-border); }
+        .article-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .article-card.featured { grid-column: span 2; }
+        .article-image { position: relative; height: 200px; overflow: hidden; }
+        .article-card.featured .article-image { height: 280px; }
+        .article-image img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .article-card:hover .article-image img { transform: scale(1.05); }
+        .article-category { position: absolute; top: 15px; right: 15px; background: var(--primary); padding: 4px 12px; border-radius: 30px; font-size: 0.7rem; color: #1a1a2e; font-weight: 600; }
+        .article-content { padding: 20px; }
+        .article-meta { display: flex; gap: 15px; font-size: 0.7rem; color: var(--text-light); margin-bottom: 10px; }
+        .article-content h3 { font-size: 1.1rem; margin-bottom: 10px; }
+        .article-content p { color: var(--text-light); font-size: 0.85rem; margin-bottom: 15px; }
+        .read-more { color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+        .read-more:hover { gap: 12px; }
+        .articles-btn { text-align: center; margin-top: 50px; }
+        .btn-outline-glow { background: transparent; border: 2px solid var(--primary); padding: 12px 35px; border-radius: 50px; color: var(--text-dark); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; transition: 0.3s; }
+        .btn-outline-glow:hover { background: var(--primary); color: #fff; gap: 15px; }
+
+        /* Parallax */
+        .parallax-section { position: relative; min-height: 600px; overflow: hidden; }
+        .parallax-bg { position: absolute; top: -20%; left: 0; width: 100%; height: 140%; background: linear-gradient(135deg, #1a1a2e, #16213e); transition: transform 0.1s linear; }
+        .parallax-content { position: relative; z-index: 2; padding: 80px 0; background: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.5) 100%); color: #fff; }
+        .parallax-tag { background: var(--primary); padding: 5px 15px; border-radius: 30px; font-size: 0.8rem; display: inline-block; margin-bottom: 20px; color: #1a1a2e; font-weight: 600; }
+        .parallax-text h2 { font-size: 2rem; margin-bottom: 20px; }
+        .parallax-text h2 span { color: var(--primary); }
+        .feature-list { list-style: none; padding: 0; }
+        .feature-list li { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .feature-list li i { color: var(--primary); }
+        .parallax-image { position: relative; }
+        .parallax-image img { width: 100%; border-radius: 20px; }
+        .floating-card { position: absolute; bottom: -20px; left: -20px; background: var(--primary); padding: 12px 20px; border-radius: 15px; color: #1a1a2e; font-weight: 600; animation: float 3s infinite; }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+        /* Gallery */
+        .gallery-section { padding: 80px 0; background: var(--bg-light); }
+        .gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 250px; gap: 20px; max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+        .gallery-item { position: relative; overflow: hidden; border-radius: 15px; cursor: pointer; }
+        .gallery-item.wide { grid-column: span 2; }
+        .gallery-item.tall { grid-row: span 2; }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .gallery-item:hover img { transform: scale(1.05); }
+        .gallery-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: 0.3s; gap: 8px; }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay i { font-size: 2rem; color: var(--primary); }
+        .gallery-overlay span { color: #fff; }
+
+        /* Testimonials */
+        .testimonials-section { padding: 80px 0; background: var(--bg-secondary); }
+        .testimonials-slider { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .testimonial-card { background: #fff; border-radius: 20px; padding: 25px; transition: 0.3s; border: 1px solid var(--glass-border); }
+        .testimonial-card:hover { transform: translateY(-10px); }
+        .testimonial-quote { font-size: 1.8rem; color: var(--primary); opacity: 0.5; margin-bottom: 15px; }
+        .testimonial-card p { line-height: 1.7; margin-bottom: 20px; color: var(--text-light); }
+        .testimonial-author { display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 50px; height: 50px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .rating i { color: var(--primary); font-size: 0.7rem; }
+
+        /* CTA */
+        .cta-section { padding: 60px 0; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+        .cta-wrapper { text-align: center; }
+        .cta-content h3 { color: #1a1a2e; font-size: 1.8rem; margin-bottom: 15px; }
+        .cta-content p { color: #1a1a2e; margin-bottom: 25px; }
+        .cta-buttons { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .btn-cta-primary { background: #1a1a2e; color: var(--primary); padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-cta-secondary { border: 2px solid #1a1a2e; padding: 10px 28px; border-radius: 50px; color: #1a1a2e; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 10px; transition: 0.3s; }
+        .btn-cta-secondary:hover { background: #1a1a2e; color: var(--primary); }
+
+        /* Footer */
+        .footer { background: #1a1a2e; padding: 60px 0 30px; color: #aaa; }
+        .footer-logo i { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; }
+        .footer-logo h3 { margin-bottom: 15px; color: #fff; }
+        .social-links { display: flex; gap: 15px; margin-top: 20px; }
+        .social-icon { width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; transition: 0.3s; }
+        .social-icon:hover { background: var(--primary); color: #1a1a2e; transform: rotate(360deg); }
+        .footer-contact h4, .footer-hours h4 { margin-bottom: 20px; color: #fff; }
+        .footer-contact ul { list-style: none; padding: 0; }
+        .footer-contact li { margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .footer-contact li i { color: var(--primary); }
+        .hours-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+        .hours-item.emergency { color: var(--primary); border: none; margin-top: 15px; }
+        .footer-bottom { text-align: center; padding-top: 30px; margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; }
+        .footer-links { display: flex; gap: 20px; }
+        .footer-links a { color: #aaa; text-decoration: none; }
+        .footer-links a:hover { color: var(--primary); }
+
+        /* ========== RESPONSIVE (تنها یک بار و درست) ========== */
+        @media (max-width: 992px) {
+            .services-grid, .articles-grid, .testimonials-slider { grid-template-columns: repeat(2, 1fr); }
+            .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+            .gallery-item.wide, .gallery-item.tall { grid-column: span 1; grid-row: span 1; }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-collapse { background: #1a1a2e; padding: 20px; border-radius: 20px; margin-top: 15px; border: 1px solid rgba(232,201,160,0.3); }
+            .btn-appointment { margin-top: 10px; justify-content: center; width: 100%; }
+            
+            .hero { margin-top: 70px; min-height: 500px; }
+            .hero-title { font-size: 2.2rem !important; }
+            .hero-subtitle { font-size: 1rem !important; }
+            .hero-badge { font-size: 0.8rem !important; padding: 5px 12px !important; }
+            
+            .hero-buttons { flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; gap: 8px !important; width: 100% !important; }
+            .btn-primary-glow, .btn-outline-glass { padding: 6px 12px !important; font-size: 0.7rem !important; width: auto !important; min-width: 85px !important; white-space: nowrap !important; }
+            
+            .slider-prev-btn, .slider-next-btn { width: 35px; height: 35px; font-size: 0.9rem; }
+            .dot { width: 25px; }
+            .dot.active { width: 40px; }
+            
+            .section-title { font-size: 1.5rem; }
+            .services-section, .articles-section, .gallery-section, .testimonials-section { padding: 50px 0; }
+            .cta-buttons { flex-direction: column; align-items: center; }
+            .btn-cta-primary, .btn-cta-secondary { width: 80%; justify-content: center; }
+            .footer-bottom { flex-direction: column; text-align: center; }
+            .parallax-text h2 { font-size: 1.3rem; }
+            .custom-cursor, .custom-cursor-dot { display: none; }
+            body { cursor: auto; }
+        }
+
+        @media (max-width: 576px) {
+            .hero-title { font-size: 1.8rem !important; }
+            .hero-subtitle { font-size: 0.9rem !important; }
+            .hero-badge { font-size: 0.75rem !important; }
+            .btn-primary-glow, .btn-outline-glass { padding: 5px 8px !important; font-size: 0.65rem !important; min-width: 70px !important; }
+            .brand-text { font-size: 1.1rem; }
+            .logo { width: 45px; height: 45px; }
+            .section-title { font-size: 1.3rem; }
+            .service-card { padding: 20px 12px; }
+            .service-icon { width: 55px; height: 55px; }
+            .service-icon i { font-size: 1.5rem; }
+            .gallery-item { height: 200px; }
+        }
+
+        @media (max-width: 400px) {
+            .hero-title { font-size: 1.5rem !important; }
+            .hero-subtitle { font-size: 0.8rem !important; }
+            .btn-primary-glow, .btn-outline-glass { padding: 4px 6px !important; font-size: 0.6rem !important; min-width: 60px !important; }
+            .service-card h3 { font-size: 0.85rem; }
+            .service-card p { font-size: 0.7rem; }
+            .avatar { width: 40px; height: 40px; font-size: 1.2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .service-card, .article-card, .gallery-item, .testimonial-card {
+                animation: fadeInUp 0.5s ease forwards;
+                opacity: 0;
+            }
+            @keyframes fadeInUp {
+                from { opacity: 0; transform: translateY(30px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Loader -->
+<div class="loader">
+    <div class="loader-content">
+        <img class="logo_load" src="images/logo.PNG" alt="لوگو" onerror="this.src='https://placehold.co/120x120'">
+        <div class="loader-text">لومیدنت</div>
+        <div class="progress-bar"></div>
+    </div>
+</div>
+
+<div class="scroll-indicator"><div class="scroll-progress"></div></div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <div class="brand-logo">
+                <img class="logo" src="images/logo.PNG" alt="لوگو" onerror="this.src='https://placehold.co/70x70'">
+                <span class="brand-text"><span class="highlight">لومیدنت</span></span>
+            </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="toggler-icon"><i class="fas fa-bars"></i></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item"><a class="nav-link" href="#home">خانه</a></li>
+                <li class="nav-item"><a class="nav-link" href="#services">خدمات</a></li>
+                <li class="nav-item"><a class="nav-link" href="#articles">مقالات</a></li>
+                <li class="nav-item"><a class="nav-link" href="#gallery">گالری</a></li>
+                <li class="nav-item"><a class="nav-link" href="doctors-panel.php">پزشکان</a></li>
+                <li class="nav-item"><a class="nav-link" href="#contact">تماس</a></li>
+            </ul>
+            <div class="navbar-buttons">
+                <a href="appointment.html" class="btn-appointment"><i class="fas fa-calendar-alt"></i><span>نوبت دهی</span></a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Slider -->
+<section id="home" class="hero">
+    <div class="hero-slider">
+        <div class="slide active">
+            <img src="images/slide1.jpg" alt="اسلاید 1" class="slide-img" onerror="this.src='https://picsum.photos/1920/1080?random=1'">
+            <div class="overlay-gradient"></div>
+            <div class="container hero-content">
+                <div class="hero-badge">✨ کلینیک تخصصی ✨</div>
+                <h1 class="hero-title">لبخند<span class="title-accent"> زیبا</span></h1>
+                <div class="hero-subtitle">زیبایی و سلامت در کنار هم</div>
+                <div class="hero-buttons">
+                    <a href="appointment.html" class="btn-primary-glow">دریافت نوبت <i class="fas fa-arrow-left"></i></a>
+                    <a href="#" class="btn-outline-glass"><i class="fas fa-play"></i> معرفی کلینیک</a>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <img src="images/slide2.jpg" alt="اسلاید 2" class="slide-img" onerror="this.src='https://picsum.photos/1920/1080?random=2'">
+            <div class="overlay-gradient"></div>
+            <div class="container hero-content">
+                <div class="hero-badge">🦷 مدرن‌ترین تجهیزات 🦷</div>
+                <h1 class="hero-title">تکنولوژی<span class="title-accent"> روز دنیا</span></h1>
+                <div class="hero-subtitle">دقیق‌ترین و مدرن‌ترین دستگاه‌ها</div>
+                <div class="hero-buttons">
+                    <a href="appointment.html" class="btn-primary-glow">دریافت نوبت <i class="fas fa-arrow-left"></i></a>
+                    <a href="#" class="btn-outline-glass"><i class="fas fa-play"></i> معرفی کلینیک</a>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <img src="images/slide3.jpg" alt="اسلاید 3" class="slide-img" onerror="this.src='https://picsum.photos/1920/1080?random=3'">
+            <div class="overlay-gradient"></div>
+            <div class="container hero-content">
+                <div class="hero-badge">👨‍⚕️ کادری مجرب 👨‍⚕️</div>
+                <h1 class="hero-title">لبخند<span class="title-accent"> سالم</span></h1>
+                <div class="hero-subtitle">متخصصان با تجربه و حرفه‌ای</div>
+                <div class="hero-buttons">
+                    <a href="appointment.html" class="btn-primary-glow">دریافت نوبت <i class="fas fa-arrow-left"></i></a>
+                    <a href="#" class="btn-outline-glass"><i class="fas fa-play"></i> معرفی کلینیک</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="slider-prev-btn"><i class="fas fa-chevron-right"></i></button>
+    <button class="slider-next-btn"><i class="fas fa-chevron-left"></i></button>
+    <div class="slider-dots"></div>
+    <div class="scroll-down"><span>اسکرول کنید</span><i class="fas fa-chevron-down"></i></div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="services-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">✨ خدمات تخصصی ✨</span>
+            <h2 class="section-title">خدمات<span> دندانپزشکی</span></h2>
+            <div class="section-line"></div>
+            <p class="section-desc">ما با بهره‌گیری از پیشرفته‌ترین تکنولوژی‌ها، بهترین خدمات را به شما ارائه می‌دهیم</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card"><div class="service-icon"><i class="fas fa-star-of-life"></i></div><h3>لمینت سرامیکی</h3><p>زیبایی لبخند با لمینت‌های با کیفیت و ماندگار</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-teeth"></i></div><h3>ایمپلنت دیجیتال</h3><p>کاشت ایمپلنت بدون درد با تکنولوژی روز</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-smile"></i></div><h3>ارتودنسی تخصصی</h3><p>مرتب کردن دندان‌ها با جدیدترین روش‌ها</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-water"></i></div><h3>بلیچینگ و سفید کردن</h3><p>سفید کردن دندان‌ها در یک جلسه</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-microscope"></i></div><h3>جراحی لیزری</h3><p>جراحی بدون خونریزی و درد با لیزر</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-child"></i></div><h3>دندانپزشکی کودکان</h3><p>محیطی شاد و بدون استرس برای کودکان</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Articles Section -->
+<section id="articles" class="articles-section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">📚 وبلاگ تخصصی 📚</span>
+            <h2 class="section-title">جدیدترین<span> مقالات دندانپزشکی</span></h2>
+            <div class="section-line"></div>
+            <p class="section-desc">با مطالعه مقالات ما، اطلاعات خود را در مورد سلامت دهان و دندان افزایش دهید</p>
+        </div>
+        <div class="articles-grid">
+            <div class="article-card featured">
+                <div class="article-image"><img src="images/article1.jpg" alt="لمینت دندان" onerror="this.src='https://placehold.co/800x500'"><div class="article-category">🔥 ویژه</div></div>
+                <div class="article-content"><div class="article-meta"><span><i class="far fa-calendar"></i> ۲۵ اردیبهشت ۱۴۰۴</span><span><i class="far fa-user"></i> دکتر رضایی</span><span><i class="far fa-clock"></i> ۱۲ دقیقه مطالعه</span></div><h3>راهنمای جامع لمینت سرامیکی</h3><p>لمینت‌های سرامیکی یکی از بهترین روش‌های زیبایی دندان هستند...</p><a href="#" class="read-more"><span>ادامه مطلب</span> <i class="fas fa-arrow-left"></i></a></div>
+            </div>
+            <div class="article-card"><div class="article-image"><img src="images/article2.jpg" alt="ارتودنسی" onerror="this.src='https://placehold.co/600x400'"><div class="article-category">🦷 ارتودنسی</div></div><div class="article-content"><div class="article-meta"><span><i class="far fa-calendar"></i> ۲۲ اردیبهشت ۱۴۰۴</span><span><i class="far fa-user"></i> دکتر کریمی</span><span><i class="far fa-clock"></i> ۸ دقیقه مطالعه</span></div><h3>بهترین سن برای ارتودنسی</h3><p>آیا ارتودنسی فقط برای کودکان است؟...</p><a href="#" class="read-more">ادامه مطلب <i class="fas fa-arrow-left"></i></a></div></div>
+            <div class="article-card"><div class="article-image"><img src="images/article3.jpg" alt="بهداشت دهان" onerror="this.src='https://placehold.co/600x400'"><div class="article-category">🪥 بهداشت</div></div><div class="article-content"><div class="article-meta"><span><i class="far fa-calendar"></i> ۱۸ اردیبهشت ۱۴۰۴</span><span><i class="far fa-user"></i> دکتر نوروزی</span><span><i class="far fa-clock"></i> ۶ دقیقه مطالعه</span></div><h3>۱۰ اشتباه رایج در مسواک زدن</h3><p>بسیاری از ما هر روز اشتباه مسواک می‌زنیم...</p><a href="#" class="read-more">ادامه مطلب <i class="fas fa-arrow-left"></i></a></div></div>
+            <div class="article-card"><div class="article-image"><img src="images/article4.jpg" alt="ایمپلنت" onerror="this.src='https://placehold.co/600x400'"><div class="article-category">🔬 ایمپلنت</div></div><div class="article-content"><div class="article-meta"><span><i class="far fa-calendar"></i> ۱۵ اردیبهشت ۱۴۰۴</span><span><i class="far fa-user"></i> دکتر محمدی</span><span><i class="far fa-clock"></i> ۱۰ دقیقه مطالعه</span></div><h3>ایمپلنت فوری بدون درد</h3><p>با جدیدترین روش کاشت ایمپلنت بدون درد آشنا شوید...</p><a href="#" class="read-more">ادامه مطلب <i class="fas fa-arrow-left"></i></a></div></div>
+            <div class="article-card"><div class="article-image"><img src="images/article5.jpg" alt="عصب‌کشی" onerror="this.src='https://placehold.co/600x400'"><div class="article-category">⚕️ درمان ریشه</div></div><div class="article-content"><div class="article-meta"><span><i class="far fa-calendar"></i> ۱۰ اردیبهشت ۱۴۰۴</span><span><i class="far fa-user"></i> دکتر حسینی</span><span><i class="far fa-clock"></i> ۷ دقیقه مطالعه</span></div><h3>عصب‌کشی بدون درد با لیزر</h3><p>درمان ریشه دندان با لیزر بدون درد و در یک جلسه...</p><a href="#" class="read-more">ادامه مطلب <i class="fas fa-arrow-left"></i></a></div></div>
+            <div class="article-card"><div class="article-image"><img src="images/article6.jpg" alt="کودکان" onerror="this.src='https://placehold.co/600x400'"><div class="article-category">👶 کودکان</div></div><div class="article-content"><div class="article-meta"><span><i class="far fa-calendar"></i> ۵ اردیبهشت ۱۴۰۴</span><span><i class="far fa-user"></i> دکتر معینی</span><span><i class="far fa-clock"></i> ۵ دقیقه مطالعه</span></div><h3>مراقبت از دندان کودکان</h3><p>راهکارهای طلایی برای حفظ سلامت دندان کودکان...</p><a href="#" class="read-more">ادامه مطلب <i class="fas fa-arrow-left"></i></a></div></div>
+        </div>
+        <div class="articles-btn"><a href="#" class="btn-outline-glow">مشاهده همه مقالات <i class="fas fa-arrow-left"></i></a></div>
+    </div>
+</section>
+
+<!-- Parallax Section -->
+<section class="parallax-section"><div class="parallax-bg"></div><div class="parallax-content"><div class="container"><div class="row align-items-center"><div class="col-lg-6"><div class="parallax-text"><span class="parallax-tag">🌟 چرا ما؟ 🌟</span><h2>کلینیکی مدرن با <span>کادری حرفه‌ای</span></h2><p>ما در کلینیک لومیدنت با بهره‌گیری از پیشرفته‌ترین تجهیزات و متخصصان مجرب، بهترین خدمات دندانپزشکی را با بالاترین کیفیت ارائه می‌دهیم.</p><ul class="feature-list"><li><i class="fas fa-check-circle"></i> متخصصان با ۱۵ سال سابقه</li><li><i class="fas fa-check-circle"></i> تجهیزات پیشرفته دیجیتال</li><li><i class="fas fa-check-circle"></i> مشاوره رایگان قبل از درمان</li><li><i class="fas fa-check-circle"></i> ضمانت کیفیت خدمات</li><li><i class="fas fa-check-circle"></i> محیط آرام و مدرن</li><li><i class="fas fa-check-circle"></i> نوبت‌دهی آنلاین ۲۴ ساعته</li></ul></div></div><div class="col-lg-6"><div class="parallax-image"><img src="images/doctor.jpg" alt="دندانپزشک" onerror="this.src='https://placehold.co/500x600'"><div class="floating-card"><i class="fas fa-star"></i><span>رتبه A+</span></div></div></div></div></div></div></section>
+
+<!-- Gallery Section -->
+<section id="gallery" class="gallery-section"><div class="container"><div class="section-header"><span class="section-tag">📸 گالری تصاویر 📸</span><h2 class="section-title">فضای<span> کلینیک ما</span></h2><div class="section-line"></div><p class="section-desc">فضای مدرن و مجهز کلینیک لومیدنت</p></div></div><div class="gallery-grid"><div class="gallery-item"><img src="images/gallery1.jpg" alt="کلینیک" onerror="this.src='https://placehold.co/400x500'"><div class="gallery-overlay"><i class="fas fa-search-plus"></i><span>فضای انتظار</span></div></div><div class="gallery-item wide"><img src="images/gallery2.jpg" alt="مطب مدرن" onerror="this.src='https://placehold.co/800x500'"><div class="gallery-overlay"><i class="fas fa-search-plus"></i><span>مطب مدرن</span></div></div><div class="gallery-item"><img src="images/gallery3.jpg" alt="تجهیزات" onerror="this.src='https://placehold.co/400x500'"><div class="gallery-overlay"><i class="fas fa-search-plus"></i><span>تجهیزات پیشرفته</span></div></div><div class="gallery-item"><img src="images/gallery4.jpg" alt="درمان" onerror="this.src='https://placehold.co/400x400'"><div class="gallery-overlay"><i class="fas fa-search-plus"></i><span>درمان حرفه‌ای</span></div></div><div class="gallery-item tall"><img src="images/gallery5.jpg" alt="پذیرش" onerror="this.src='https://placehold.co/400x600'"><div class="gallery-overlay"><i class="fas fa-search-plus"></i><span>پذیرش مدرن</span></div></div><div class="gallery-item"><img src="images/gallery6.jpg" alt="لابراتوار" onerror="this.src='https://placehold.co/400x400'"><div class="gallery-overlay"><i class="fas fa-search-plus"></i><span>لابراتوار تخصصی</span></div></div></div></section>
+
+<!-- Testimonials Section -->
+<section class="testimonials-section"><div class="container"><div class="section-header"><span class="section-tag">💬 نظرات بیماران 💬</span><h2 class="section-title">آنچه <span>بیماران می‌گویند</span></h2><div class="section-line"></div><p class="section-desc">رضایت شما افتخار ماست</p></div><div class="testimonials-slider"><div class="testimonial-card"><div class="testimonial-quote"><i class="fas fa-quote-right"></i></div><p>بسیار راضی هستم از خدمات کلینیک لومیدنت. محیط بسیار تمیز و مدرن، کادر مجرب و رفتار عالی.</p><div class="testimonial-author"><div class="avatar">👩</div><div><h4>سارا محمدی</h4><div class="rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div></div></div><div class="testimonial-card"><div class="testimonial-quote"><i class="fas fa-quote-right"></i></div><p>لمینت کردم و نتیجه باورنکردنی بود. دکتر خیلی حرفه‌ای و دقیق کار کردن.</p><div class="testimonial-author"><div class="avatar">👨</div><div><h4>رضا کریمی</h4><div class="rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div></div></div><div class="testimonial-card"><div class="testimonial-quote"><i class="fas fa-quote-right"></i></div><p>ارتودنسی کردم و خیلی نتیجه گرفتم. هزینه مناسبی داشت و دکتر واقعاً متخصص بودن.</p><div class="testimonial-author"><div class="avatar">👩</div><div><h4>مریم احمدی</h4><div class="rating"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div></div></div></div></div></section>
+
+<!-- CTA Section -->
+<section class="cta-section"><div class="container"><div class="cta-wrapper"><div class="cta-content"><h3>نوبت خود را همین الان رزرو کنید</h3><p>برای دریافت مشاوره رایگان و رزرو نوبت با ما تماس بگیرید</p><div class="cta-buttons"><a href="appointment.html" class="btn-cta-primary">دریافت نوبت <i class="fas fa-arrow-left"></i></a><a href="tel:02112345678" class="btn-cta-secondary"><i class="fas fa-phone-alt"></i> تماس بگیرید</a></div></div></div></div></section>
+
+<!-- Footer -->
+<footer id="contact" class="footer"><div class="container"><div class="footer-main"><div class="row"><div class="col-lg-4"><div class="footer-logo"><i class="fas fa-tooth"></i><h3>لومیدنت</h3><p>ارائه‌دهنده خدمات پیشرفته دندانپزشکی با بیش از ۱۵ سال سابقه درخشان.</p></div><div class="social-links"><a href="#" class="social-icon"><i class="fab fa-instagram"></i></a><a href="#" class="social-icon"><i class="fab fa-telegram"></i></a><a href="#" class="social-icon"><i class="fab fa-whatsapp"></i></a><a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a></div></div><div class="col-lg-4"><div class="footer-contact"><h4>تماس با ما</h4><ul><li><i class="fas fa-map-marker-alt"></i> تهران، خیابان ولیعصر، بالاتر از میدان ونک، پلاک ۱۲۳</li><li><i class="fas fa-phone"></i> ۰۲۱-۱۲۳۴۵۶۷۸</li><li><i class="fas fa-envelope"></i> info@lomidnet.com</li><li><i class="fas fa-clock"></i> شنبه تا چهارشنبه: ۹:۰۰ - ۲۰:۰۰</li></ul></div></div><div class="col-lg-4"><div class="footer-hours"><h4>ساعات کاری</h4><div class="hours-item"><span>شنبه تا سه شنبه</span><span>۹:۰۰ - ۲۰:۰۰</span></div><div class="hours-item"><span>چهارشنبه</span><span>۹:۰۰ - ۱۸:۰۰</span></div><div class="hours-item"><span>پنجشنبه</span><span>۹:۰۰ - ۱۳:۰۰</span></div><div class="hours-item emergency"><span><i class="fas fa-phone-alt"></i> اورژانس ۲۴ ساعته</span><span>۰۹۱۲۱۲۳۴۵۶۷</span></div></div></div></div></div><div class="footer-bottom"><p>&copy; ۱۴۰۴ - تمامی حقوق برای کلینیک لومیدنت محفوظ است</p><div class="footer-links"><a href="#">حریم خصوصی</a><a href="#">شرایط استفاده</a><a href="#">سوالات متداول</a></div></div></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    window.addEventListener('load', () => { const loader = document.querySelector('.loader'); setTimeout(() => { if (loader) loader.classList.add('hide'); }, 2000); });
+    window.addEventListener('scroll', () => { const winScroll = document.documentElement.scrollTop; const height = document.documentElement.scrollHeight - document.documentElement.clientHeight; const scrolled = (winScroll / height) * 100; const progressBar = document.querySelector('.scroll-progress'); if (progressBar) progressBar.style.width = scrolled + '%'; const navbar = document.querySelector('.navbar'); if (navbar) { if (window.scrollY > 50) { navbar.classList.add('scrolled'); } else { navbar.classList.remove('scrolled'); } } const parallaxBg = document.querySelector('.parallax-bg'); if (parallaxBg) { parallaxBg.style.transform = `translateY(${window.pageYOffset * 0.3}px)`; } });
+    const slides = document.querySelectorAll('.slide'); const prevBtn = document.querySelector('.slider-prev-btn'); const nextBtn = document.querySelector('.slider-next-btn'); const dotsContainer = document.querySelector('.slider-dots'); let currentSlide = 0; const slideCount = slides.length;
+    if (dotsContainer && slideCount > 0) { slides.forEach((_, index) => { const dot = document.createElement('div'); dot.classList.add('dot'); if (index === 0) dot.classList.add('active'); dot.addEventListener('click', () => goToSlide(index)); dotsContainer.appendChild(dot); }); }
+    const dots = document.querySelectorAll('.dot');
+    function goToSlide(index) { slides[currentSlide].classList.remove('active'); if (dots.length) dots[currentSlide].classList.remove('active'); currentSlide = (index + slideCount) % slideCount; slides[currentSlide].classList.add('active'); if (dots.length) dots[currentSlide].classList.add('active'); }
+    if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(currentSlide + 1)); if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(currentSlide - 1));
+    let autoSlide = setInterval(() => goToSlide(currentSlide + 1), 5000); const hero = document.querySelector('.hero'); if (hero) { hero.addEventListener('mouseenter', () => clearInterval(autoSlide)); hero.addEventListener('mouseleave', () => { autoSlide = setInterval(() => goToSlide(currentSlide + 1), 5000); }); }
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }; const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); } }); }, observerOptions);
+    document.querySelectorAll('.service-card, .article-card, .gallery-item, .testimonial-card').forEach(el => { observer.observe(el); });
+    document.querySelectorAll('.nav-link').forEach(link => { link.addEventListener('click', () => { const navbarCollapse = document.querySelector('.navbar-collapse'); const navbarToggler = document.querySelector('.navbar-toggler'); if (navbarCollapse && navbarCollapse.classList.contains('show') && navbarToggler) { navbarToggler.click(); } }); });
+</script>
+
+</body>
+</html>
